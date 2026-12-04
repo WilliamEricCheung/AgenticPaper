@@ -122,5 +122,178 @@
       {"section": "§5", "pages": [7, 8, 9, 10, 11], "note": "CPU主机、API模型、32工具/200轨迹、Reserved/On-demand及分项消融。"}
     ],
     "limitations": "评估主要依赖构造的工具轨迹和会话重放，不能直接等同于任意线上到达过程。准备延迟的收益不能直接替代整个Agent任务加速比；语义缓存还依赖工具确定性和状态兼容条件。预热机制迁移到RL环境时，首先要核实环境需求是否仍是运行中才逐步显露。"
+  },
+  {
+    "id": "2609.32750",
+    "overview": "CUA-Sandbox 将独立 computer-use 环境从完整初始化进程栈改为私有状态 capsule 与环境绑定，使多条独立轨迹可以复用同一组仍在运行的应用服务。与镜像、模板、CoW 页共享不同，它明确去掉重复应用进程；同时保留原始浏览器/桌面交互与任务 evaluator。",
+    "scenario": "WebArena(-Lite)、VisualWebArena 和 OSWorld 的并行推理、训练及评估环境，每条 rollout 有独立可变状态并支持 reset、snapshot、clone、fork；不是多个 Agent 协同修改同一任务工作区。主分类按完整 rollout 环境归 Agent in Sandbox，Harness 物理位置另记待确认。",
+    "motivation": "并行轨迹常使用同一应用栈，独立运行时却重复驻留进程、初始化服务和物化初始数据。环境独立真正要求的是影响未来观测与奖励的可变状态独立，而非所有初始化应用进程独立。CoW 可以节省写入数据，却未自动消除重复应用进程，因此需把两种收益分别测量。",
+    "mechanism": "任务 resource contract 覆盖数据库、文件、profile、cache、queue、display 等可变资源；authoritative state 使用私有 delta，derived state 使用私有 namespace，ephemeral state 在激活时重建。环境 ID、binding table 与 generation lease 将请求、callback、后台工作和 evaluator 绑定到同一 capsule。reset/clone/fork 先 freeze/drain，再 stage/readiness，最后原子发布新 generation。未覆盖的可变进程状态、不可归属或不可静止的后台工作必须回退 private backend，不能仅靠共享进程宣称隔离成立。",
+    "evaluation": "Docker 为主基线，四种推理模型及匹配的 SFT/RL 条件；单机 8×RTX PRO 5000 Blackwell(72 GB)、192物理CPU核、1.5 TiB内存。主系统实验8并发，附录含4/16并发；训练配置另列每更新128个逻辑环境，不能等同同刻活跃执行槽数。Table 8 对8逻辑环境比较 CoW+独立运行时与 CoW+共享运行时：应用 runtime RAM 从13,882降到3,261 MiB，而 Agent/Browser PSS约7 GiB基本不变，支持共享进程的独立收益。消融分别移除 CoW、non-DB state 管理与事务发布；后者100次压力试验显示直接发布导致混合generation。",
+    "limitations": "依赖完整状态契约及应用adapter；不能据桌面场景标签推断全部桌面进程共享。v1 PDF 内部 VisualWebArena 结果不一致：p7 Fig3/p8正文给 batch44.762→7.215s、throughput0.179→1.109env/s、RAM1745.2→190.0MiB；p15 Table6（声称为Fig3精确数据）却给9.104→2.138s、0.220→0.936env/s、328.9→188.4MiB。因此不直接采信6.20×/9.2× headline，需作者澄清口径。Table4 mixed marginal/working-set memory 已注不可直接比较；p21–22案例仅设计说明。尚无在线开放到达、SLO尾延迟和广泛异步写入隔离证据，代码覆盖也不完整。",
+    "evidence": [
+      {
+        "section": "摘要、§1、Fig1–2",
+        "pages": [
+          1,
+          2,
+          3
+        ],
+        "note": "独立rollout共享初始化应用进程，而非共享任务状态；总体架构。"
+      },
+      {
+        "section": "§3.1–3.4",
+        "pages": [
+          4,
+          5,
+          6
+        ],
+        "note": "resource contract、capsule、状态绑定、generation lease、事务transition和execution slot。"
+      },
+      {
+        "section": "§4、Fig3–4、Tables1–3",
+        "pages": [
+          7,
+          8,
+          9
+        ],
+        "note": "硬件、模型、8并发评估与机制消融；Fig3已渲染核验。"
+      },
+      {
+        "section": "Apps A–D、Tables4–6",
+        "pages": [
+          14,
+          15,
+          16,
+          17,
+          18
+        ],
+        "note": "评估/训练设置、私有回退边界；已渲染p15确认Table6与Fig3冲突。"
+      },
+      {
+        "section": "Apps E–G、Tables7–8",
+        "pages": [
+          19,
+          20,
+          21,
+          22
+        ],
+        "note": "4/16并发及CoW/运行时分离消融；p20已渲染，案例标明仅设计示意。"
+      }
+    ]
+  },
+  {
+    "id": "2609.36887",
+    "overview": "WEFT共同扩展工具环境、任务、Agent harness和evaluator，并以执行反馈修复交互系统、保留前缀采样和atomic-turn RL改善后训练。其中MegaMCP将MCP服务移出各Agent沙箱，兼容会话共享Python worker及公共依赖，同时保留各rollout私有且可恢复的数据库与workspace，构成共享工具服务与私有状态分离的执行基础设施。",
+    "scenario": "工具定义来自公开文档与业务需求，并合成为可执行FastAPI MCP后端；ReAct、OpenClaw和Hermes运行多轮跨MCP任务。MegaMCP按(rollout,MCP)建立私有session，并按任务组成生命周期group。研究场景是后训练rollout支撑，本文阅读入口聚焦被多个Agent请求调用的工具服务，不能将主模型分数归因于进程共享。",
+    "motivation": "逐rollout在沙箱内部署MCP会重复传输服务代码和初始DB、启动进程、驻留依赖；同时局部重试与候选采样需要从相同中间状态出发。作者因此分离可共享工具服务与可变session状态，并利用LLM生成期间的调用间隙卸载闲置状态。",
+    "mechanism": "Registry保存内容寻址且版本化的MCP记录；静态分析筛process-global side effects，load class限制共进程实例数，不兼容服务走更强隔离。prefork master预加载依赖，worker将MCP作为独立module载入并按session绑定私有DB。CoW数据库、私有workspace和token隔离每条rollout；group统一暂停/恢复。闲置group卸载运行时，长闲置checkpoint并释放本地磁盘；变更后异步去抖snapshot、generation fencing和reaper支持重试、迁移与恢复。",
+    "evaluation": "全文合成8172 MCP、64755工具和11884组合任务，训练Qwen3-8B/14B与Qwen3.5-35B-A3B并测BFCL V4、τ²-Bench、Claw-Eval等。MegaMCP系统实验单独使用相同任务trace replay，对照E2B内local MCP：100tasks/400sessions/3791planned calls双方cold时，首次tool p50为10.455→4.794s，E2E p50为24.271→18.609s，wall为332.469→321.383s。1000tasks/4000sessions/39864calls、最多1000in-flight时，local预热而MegaMCP仍计session provisioning：E2E p50为15.097→74.056s，p95为107.217→175.964s，wall为501.220→587.394s。50sessions共一进程占110MiB，相对逐session进程内存少95.7%。",
+    "limitations": "系统实验是固定调用重放，未披露机器规格、兼容性分析与load class的详细算法；本轮未查到官方代码。1000task负结果说明该部署/计时条件下延迟更高，但不能直接归因于共享竞争，因为provisioning边界不对称；Fig9的1000task冷启收益来自Table7历史cold-repeat，不能混写成Table6结果。论文TTFT指到首次tool call，不是模型首token。缺少匹配warm/warm共享服务强基线、在线突发混合负载与SLO评估；资源节省不等于全部条件下端到端加速。",
+    "evidence": [
+      {
+        "section": "摘要、§1–3.3",
+        "pages": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "note": "全文为工具后训练；合成状态化环境、多harness与局部采样需求。"
+      },
+      {
+        "section": "§3.3.3、Fig4",
+        "pages": [
+          7,
+          8
+        ],
+        "note": "MCP服务移出Agent sandbox，兼容session共享worker，私有状态和恢复；已渲染Fig4。"
+      },
+      {
+        "section": "§4、Figs5–9、Tables1–3",
+        "pages": [
+          9,
+          10,
+          11,
+          12
+        ],
+        "note": "训练语料和模型评估，MegaMCP资源/冷启动摘要，与系统收益保持区分。"
+      },
+      {
+        "section": "Apps A–C",
+        "pages": [
+          19,
+          20,
+          21
+        ],
+        "note": "任务构造、训练/评估设定；主模型分数不能归因于共享子系统。"
+      },
+      {
+        "section": "AppD、Tables5–8",
+        "pages": [
+          21,
+          22,
+          23
+        ],
+        "note": "trace replay、cold/warm边界、不利延迟结果、resident memory；已渲染核验p22–23表格。"
+      }
+    ]
+  },
+  {
+    "id": "2611.31118",
+    "overview": "TideSand 研究多个独立 Agent 沙箱共置时的主机资源复用。工具执行具有突发性，模型推理期间 CPU 空闲而内存仍驻留；简单超配可能让工具观测到错误的运行时间，进而干扰性能优化类 Agent。系统在工具调用开始前控制准入，在推理间隙回收并提前恢复内存，并以选择性 checkpoint/rollback 处理少数资源预测失误。其共享对象是主机 CPU、内存与带宽，不是让多个 Agent 共享同一个运行中的应用进程。",
+    "scenario": "目标是 AlgoTune 等需要可信性能测量的 autoresearch，以及终端、科学计算 Agent。Claude Code 在每个独立容器内运行，推理发往外部模型服务并经过 host-local LLM proxy；tideletd 用 containerd/runc 与 cgroup v2 管理整任务容器。系统按工具调用调度，但保留各 Agent 私有进程、文件和内存状态；因此按服务用途归 Agent in Sandbox，并另标明 Harness 在内。",
+    "motivation": "峰值资源整任务预留使推理等待期间的 CPU 闲置，简单 overcommit 又不能防止多个 Agent 同时结束推理并执行重型工具。论文测量工具在不同 CPU/内存配置下的时延分布，并展示 AlgoTune 评分可双向偏离参考环境；此处“更高得分”也可能是测量失真。作者由此区分调用开始前排队与执行过程中减速：前者增加等待，后者可能污染 Agent 所依赖的实验结果。",
+    "mechanism": "LLM proxy 在流式响应首个工具事件处缓冲剩余响应，轻量文件工具绕过 CPU 准入，重工具依据最近三次调用的峰值 CPU/带宽需求、当前占用及尚未进入采样的预留量决定释放。内存压力超过阈值时，对等待模型的沙箱回收部分驻留页；下一次含工具的响应触发预取，换入与准入等待重叠。高负载下仅为预计重型且 checkpoint 成本较低的调用，在前置模型请求时保存整个容器的进程和文件系统；持续饱和时撤回部分超预测调用，恢复后重试。",
+    "evaluation": "每组使用一台 AWS c7g.metal：64 个 Graviton3 Arm 核、128 GB DRAM、gp3、Linux 6.17；沙箱池为 56 核/112 GiB，64 GB swap。录制 Sonnet 5.5 和 DeepSeek V4.1 Flash 经 Claude Code 的轨迹，然后重放模型响应并真实执行工具。AlgoTune 50 任务复制 2 次、每 15 秒到达一个；Terminal-Bench 4.0 的 50 任务复制 8 次、间隔 3 秒；Terminal-Bench Science 从 62 条录制任务随机取 50 条、复制 2 次、间隔 15 秒。比较同 daemon 内 strict reservation、阈值 0.6/0.8/1.0 的 overcommit 和移植的 AgentCgroup 控制器，并做三机制消融、阈值敏感性和回滚开销。吞吐以完成前 80% 工具调用为截止，保真度只评估参考执行至少 1 秒的调用，阈值为相对五次 strict 重放最慢值增加不足 10%。32 个可评分 AlgoTune 任务中，固定最终解的 verifier 分数偏差从 overcommit 的平均 +77%（标准差 278%）降至 -4%（14%），第二次 strict 为 +1%（5%）；这衡量重放结果失真，不是新生成轨迹的成功率提升。",
+    "limitations": "评估为单机、固定间隔到达和模型响应重放，尚未证明任意线上突发负载、完整真实推理闭环或分布式多主机效果。论文动机提出 task goodput，主图实际报告 tool calls/hour 与保真度；排队延迟、完成末尾 20% 的长尾和用户端 SLO 不能由此替代推断。AgentCgroup 是移植版本，附录说明用容器 cgroup 代替逐调用 child cgroup，并模拟反馈后的优先级提升，不能写成原系统直接对跑。whole-container rollback 对外部不可回滚副作用的适用性未充分说明，GPU/TPU 状态与更强带宽隔离也留作未来工作。",
+    "evidence": [
+      {
+        "section": "摘要、§3、图 3–5",
+        "pages": [
+          1,
+          4,
+          5
+        ],
+        "note": "整任务沙箱、CPU 突发与驻留内存、执行时延和 reward 失真的动机。"
+      },
+      {
+        "section": "§4、图 6",
+        "pages": [
+          5,
+          6,
+          7
+        ],
+        "note": "多个独立 sandbox 的主机资源复用；逐工具准入、压力回收/响应触发换入、选择性整容器回滚。"
+      },
+      {
+        "section": "§5、§6.1",
+        "pages": [
+          7,
+          8
+        ],
+        "note": "Harness 明确在沙箱内；真实工具+模型响应重放、单机配置、到达方式与指标口径。"
+      },
+      {
+        "section": "§6.2–§6.3、图 7–14",
+        "pages": [
+          8,
+          9,
+          10
+        ],
+        "note": "六组模型-任务实验、32 个任务评分误差、机制消融、敏感性与回滚开销；已渲染核验这些图页。"
+      },
+      {
+        "section": "§8、附录 B",
+        "pages": [
+          11,
+          15,
+          16
+        ],
+        "note": "GPU/TPU 与带宽隔离未解决；AgentCgroup 移植与反馈模拟的比较限制。"
+      }
+    ]
   }
 ]

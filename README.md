@@ -4,7 +4,9 @@
 
 [在线阅读](https://williamericcheung.github.io/AgenticPaper/) · [Release 说明](https://williamericcheung.github.io/AgenticPaper/release.html) · [GitHub Releases](https://github.com/WilliamEricCheung/AgenticPaper/releases) · [构建与维护](docs/DEPLOYMENT.md)
 
-35 篇论文均提供一段概述，以及**面向场景、论文动机、核心机制与贡献、实验设置与对比对象**四部分导读，附 PDF 物理页码依据、结论边界和有限资源切入建议。网站支持方向/用途/发表状态筛选、关键词搜索、独立分享链接、本机收藏和打印。
+38 篇论文均提供一段概述，以及**面向场景、论文动机、核心机制与贡献、实验设置与对比对象**四部分导读，附 PDF 物理页码依据、结论边界和有限资源切入建议。网站支持方向/用途/发表状态筛选、关键词搜索、独立分享链接、本机收藏和打印。
+
+本仓库仅收录公开论文、公开工件信息，以及基于公开材料的 AI 论文导读与分析。个人选题判断、研究计划和未公开实验方案不纳入仓库。
 
 导读由 AI 辅助生成并对照正文整理，未进行论文实验复现。引用具体结论前请核对原文；发现问题可提交 Issue 并附来源章节。网站源代码和原创导读采用 [MIT License](LICENSE)，第三方论文 PDF 保持原有版权与许可。
 
@@ -39,7 +41,7 @@ cp -R skills/agentic-paper-maintainer "${CODEX_HOME:-$HOME/.codex}/skills/"
 
 ## 2026 文献目录
 
-检索与核验日期：**2026-11-24（北京时间）**。本次整理 **35 篇 PDF：新增 33 篇，保留原有 Kimi K3 与 DeltaBox 两篇**。这是围绕系统研究问题筛选的文献快照，不声称穷尽 2026 全部论文。最新收录版本更新至 **2026-11-21**。
+最近维护：**2026-12-04（北京时间）**。当前 **38 篇 PDF**；本轮围绕共享工具运行时，新增 WEFT / MegaMCP、CUA-Sandbox、TideSand 三篇及完整导读。其余条目的逐篇核验日期保持原记录，不表示本日全部重审。最初 2026-11-24 的 35 篇版本保留在 CHANGELOG。最新收录版本日期为 **2026-11-23**。这是围绕系统问题筛选的文献快照，不声称穷尽全年论文。
 
 ## 研究范围与归类规则
 
@@ -51,7 +53,7 @@ cp -R skills/agentic-paper-maintainer "${CODEX_HOME:-$HOME/.codex}/skills/"
 | --- | --- | --- |
 | [Offline Agentic RL Rollout Serving](Offline%20Agentic%20RL%20Rollout%20Serving/README.md) | 9 | 轨迹/组调度、长尾、环境容量、推理—工具执行协同、Harness 接入 |
 | [Online Agentic AI Serving](Online%20Agentic%20AI%20Serving/README.md) | 17 | Program/workflow 调度、准入、KV 生命周期、尾延迟、公平性与能效 |
-| [Sandbox](Sandbox/README.md) | 9 | 环境启动与准备、池化、暂停恢复、分叉、快照、状态一致性和隔离 |
+| [Sandbox](Sandbox/README.md) | 12 | 环境启动与准备、池化、暂停恢复、分叉、快照、状态一致性和隔离 |
 
 每篇只保存一份，按**最值得借鉴的主要系统贡献**归类，在分目录索引中标明交叉主题。Kimi K3 归入 Sandbox，重点读 §5.3.2。ThunderAgent 横跨三个方向，主归在线通用推理底座；VenusRL 主归离线，Sandbox 资源共享部分仍值得重点阅读。
 
@@ -66,7 +68,7 @@ cp -R skills/agentic-paper-maintainer "${CODEX_HOME:-$HOME/.codex}/skills/"
 
 此处 Agent in Sandbox 是按完整任务环境理解的阅读标签；严格意义上的 Harness 进程位置单独记录。用于 RL 不必然意味着 Harness 在沙箱内，模型推理也可以由外部服务提供。跨轮复用状态本身不决定分类。
 
-子目录 [Sandbox as a Tool](Sandbox/Sandbox%20as%20a%20Tool/README.md) 收录 5 篇，[Agent in Sandbox](Sandbox/Agent%20in%20Sandbox/README.md) 收录 2 篇（Kimi K3、TClone）；根目录保留两类通用论文 2 篇（Crab、DeltaBox）。Kimi K3 直接面向 RL/评测，TClone 面向在线 CUA/测试时搜索。详见 [分类证据与样本统计](Sandbox/README.md)，不将当前精选库的数量直接解释为全领域热度。
+子目录 [Sandbox as a Tool](Sandbox/Sandbox%20as%20a%20Tool/README.md) 收录 6 篇，[Agent in Sandbox](Sandbox/Agent%20in%20Sandbox/README.md) 收录 4 篇（Kimi K3、TClone、CUA-Sandbox、TideSand）；根目录保留两类通用论文 2 篇（Crab、DeltaBox）。WEFT 全文主要研究后训练，本库以 MegaMCP 工具服务子系统为阅读入口，离线目录交叉引用。Kimi K3 直接面向 RL/评测，TClone 面向在线 CUA/测试时搜索。详见 [分类证据与样本统计](Sandbox/README.md)，不将当前精选库的数量直接解释为全领域热度。
 
 ## 筛选与证据标准
 
@@ -135,6 +137,9 @@ Production Agent Serving 测量论文可穿插先读，帮助避免不符合真�
 | P0 | [DeltaBox](Sandbox/DeltaBox.pdf) | 2026-11-13 | SIGOPS ATC 2026，会议官方日程及本地正式版已核实 |
 | P0 | [Crab](Sandbox/2026_Crab_2604.28138.pdf) | 2026-04-30 | 预印本；未核实正式录用 |
 | P0 | [Readie](Sandbox/Sandbox%20as%20a%20Tool/2026_Readie_2611.22171.pdf) | 2026-11-17 | 预印本，2026-11-17；未核实正式录用 |
+| P0 | [CUA-Sandbox](Sandbox/Agent%20in%20Sandbox/2026_CUA-Sandbox_2609.32750.pdf) | 2026-09-26 | 预印本，v1；未核实正式录用 |
+| P0 | [WEFT / MegaMCP](Sandbox/Sandbox%20as%20a%20Tool/2026_WEFT_2609.36887.pdf) | 2026-09-29 | 预印本，v1；未核实正式录用 |
+| P0 | [TideSand](Sandbox/Agent%20in%20Sandbox/2026_TideSand_2611.31118.pdf) | 2026-11-23 | 预印本；未核实正式录用 |
 | P1 | [Planarian](Sandbox/Sandbox%20as%20a%20Tool/2026_Planarian_2609.35366.pdf) | 2026-09-28 | 预印本；未核实正式录用 |
 | P1 | [TClone](Sandbox/Agent%20in%20Sandbox/2026_TClone_2605.17320.pdf) | 2026-05-17 | 预印本；未核实正式录用 |
 | P1 | [HerAgent](Sandbox/Sandbox%20as%20a%20Tool/2026_HerAgent_2611.18443.pdf) | 2026-11-13 | 预印本，2026-11-13；未核实 TSE 或其他正式录用 |
@@ -165,7 +170,7 @@ Production Agent Serving 测量论文可穿插先读，帮助避免不符合真�
 
 ## 文件与维护
 
-- `papers.json` 保存全部 35 篇的来源、版本、相对路径、归类、代码核验说明、PDF 页数/字节数/SHA-256，便于以后去重和更新；Sandbox 条目另外分别记录服务用途归类、Harness 物理部署、证据及核验日期。
+- `papers.json` 保存全部 38 篇的来源、版本、相对路径、归类、代码核验说明、PDF 页数/字节数/SHA-256，便于以后去重和更新；Sandbox 条目另外分别记录服务用途归类、Harness 物理部署、证据及核验日期。
 - 新文件命名：`2026_<短名>_<arXiv ID 或会议短名>.pdf`；前缀表示本轮 2026 阅读集合，确切首发年份见索引。
 - 原有 `Sandbox/DeltaBox.pdf` 与 `Sandbox/Agent in Sandbox/KIMI K3 OPEN FRONTIER INTELLIGENCE.pdf` 原名原内容保留（Kimi K3 已移入子目录）。PDF 不跨目录重复复制。
 - 本项目分享公开论文、原创导读和网站源码，不包含私有实验数据或凭据。收录阶段未运行论文代码；后续更新应重新核实论文版本、录用与代码状态。

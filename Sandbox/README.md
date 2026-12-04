@@ -1,8 +1,8 @@
 # Sandbox
 
-[返回总索引](../README.md) · 核验日期：2026-11-24
+[返回总索引](../README.md) · 最近维护：2026-12-04（本轮新增三篇，旧条目保留原核验日期）
 
-本目录 9 篇。P0 为优先精读，P1 为重要对照，P2 为扩展/方法参考；优先级不代表同行评审等级。
+本目录 12 篇。P0 为优先精读，P1 为重要对照，P2 为扩展/方法参考；优先级不代表同行评审等级。
 
 | 优先级 | 论文（本地 PDF） | 当前版本日期 | 发表状态 |
 | --- | --- | --- | --- |
@@ -10,6 +10,9 @@
 | P0 | [DeltaBox](DeltaBox.pdf) | 2026-11-13 | SIGOPS ATC 2026，会议官方日程及本地正式版已核实 |
 | P0 | [Crab](2026_Crab_2604.28138.pdf) | 2026-04-30 | 预印本；未核实正式录用 |
 | P0 | [Readie](Sandbox%20as%20a%20Tool/2026_Readie_2611.22171.pdf) | 2026-11-17 | 预印本，2026-11-17；未核实正式录用 |
+| P0 | [CUA-Sandbox](Agent%20in%20Sandbox/2026_CUA-Sandbox_2609.32750.pdf) | 2026-09-26 | 预印本，v1；未核实正式录用 |
+| P0 | [WEFT / MegaMCP](Sandbox%20as%20a%20Tool/2026_WEFT_2609.36887.pdf) | 2026-09-29 | 预印本，v1；未核实正式录用 |
+| P0 | [TideSand](Agent%20in%20Sandbox/2026_TideSand_2611.31118.pdf) | 2026-11-23 | 预印本；未核实正式录用 |
 | P1 | [Planarian](Sandbox%20as%20a%20Tool/2026_Planarian_2609.35366.pdf) | 2026-09-28 | 预印本；未核实正式录用 |
 | P1 | [TClone](Agent%20in%20Sandbox/2026_TClone_2605.17320.pdf) | 2026-05-17 | 预印本；未核实正式录用 |
 | P1 | [HerAgent](Sandbox%20as%20a%20Tool/2026_HerAgent_2611.18443.pdf) | 2026-11-13 | 预印本，2026-11-13；未核实 TSE 或其他正式录用 |
@@ -24,11 +27,13 @@
 
 | 目录 | PDF 数 | 论文 |
 | --- | ---: | --- |
-| [Sandbox as a Tool](Sandbox%20as%20a%20Tool/README.md) | 5 | Readie、Planarian、HerAgent、Sandlock、SpecBox |
-| [Agent in Sandbox](Agent%20in%20Sandbox/README.md) | 2 | Kimi K3、TClone |
+| [Sandbox as a Tool](Sandbox%20as%20a%20Tool/README.md) | 6 | Readie、Planarian、HerAgent、Sandlock、SpecBox、WEFT / MegaMCP |
+| [Agent in Sandbox](Agent%20in%20Sandbox/README.md) | 4 | Kimi K3、TClone、CUA-Sandbox、TideSand |
 | 根目录：两类通用 | 2 | Crab、DeltaBox |
 
-**如何看当前关注分布**：本库主要归类为工具式的有 5 篇、完整任务环境的有 2 篇，另有 2 篇通用机制。计入通用论文，两条阅读线分别覆盖 7 篇和 4 篇（有重叠）。这是 9 篇精选样本的分布，不是全领域的热度统计。Agent in Sandbox 中，Kimi K3 直接面向 RL/评测；TClone 面向在线 CUA/测试时搜索，因此不能把两篇都计作 RL 系统。
+**如何看当前关注分布**：工具式 6 篇、完整任务环境 4 篇、通用机制 2 篇。计入通用论文，两条线分别覆盖 8 篇与 6 篇（有重叠）；这是 12 篇精选样本的分布，不是领域热度统计。完整任务环境包含训练、评测、在线 CUA 与测试时搜索，不能全部计作 RL 系统。
+
+WEFT 按其中 MegaMCP 的系统机制主归工具式，全文后训练贡献在导读中单独说明；CUA-Sandbox 和 TideSand 按完整任务环境归类，从工具式入口交叉引用。
 
 ### 逐篇分类依据
 
@@ -43,6 +48,9 @@
 | [HerAgent](Sandbox%20as%20a%20Tool/2026_HerAgent_2611.18443.pdf) | Sandbox as a Tool | 主要由环境构建 Agent 调用 Docker 执行、验证和回退安装 block，产出可重放环境；本库按被调用的环境准备工具归类，不将其视为承载 RL rollout 的托管平台。依据：PDF 第 3–4 页 §III 及作者仓库 Core Loop。 |
 | [Sandlock](Sandbox%20as%20a%20Tool/2026_Sandlock_2605.26298.pdf) | Sandbox as a Tool | 主要隔离 Agent 调用的命令、脚本、插件及子进程，关注工具调用的权限与启动成本。依据：PDF 第 1–2 页 §1/§2.1。 |
 | [SpecBox](Sandbox%20as%20a%20Tool/2026_SpecBox_2607.23933.pdf) | Sandbox as a Tool | 主要根据流式生成中的工具意图预热外部工具沙箱，优化工具服务的资源开销和尾延迟。依据：PDF 第 1 页摘要、第 3–4 页运行时与图 3。 |
+| [CUA-Sandbox](Agent%20in%20Sandbox/2026_CUA-Sandbox_2609.32750.pdf) | Agent in Sandbox | PDF 第1–3页摘要/引言/Fig1–2、第4–6页§3 管理每条 computer-use rollout 的完整逻辑环境、状态和 reset/clone/fork；第7–9页评估 WebArena、VisualWebArena 和 OSWorld。 |
+| [WEFT / MegaMCP](Sandbox%20as%20a%20Tool/2026_WEFT_2609.36887.pdf) | Sandbox as a Tool | PDF 第7–8页§3.3.3/Fig4将可复用MCP服务放在Agent sandbox之外，兼容session共享Python worker，而DB/workspace私有；第21–23页AppD独立评估此工具服务子系统。 |
+| [TideSand](Agent%20in%20Sandbox/2026_TideSand_2611.31118.pdf) | Agent in Sandbox | PDF 第 1 页将 sandbox 分配期定义为整个 Agent 任务，第 5 页图 6/§4.1 管理多个独立 agent sandbox，第 7–8 页 §6.1 以完整 AlgoTune/Terminal-Bench 任务环境进行重放。工具级准入是调度粒度，不把主分类改为单次工具服务。 |
 
 页码均为本地 PDF 的物理页码。具体 Harness 部署证据与未确认项见下方逐篇索引。
 
@@ -201,3 +209,48 @@
 - **重点读什么**：流式 token 意图预测驱动独立工具环境预热；重点检查准备目标、提前信号与可重叠窗口。
 - **小规模切入（分析建议，未经本地实验）**：CPU 工具环境加流式模型 API 即可研究预热；需要固定池、TTL、manifest/FIFO 等简单基线。
 - **归类理由与边界**：Sandbox as a Tool；不能直接推断其预热机制适用于任务启动前就已确定的 Agent-in-Sandbox 环境。
+
+### CUA-Sandbox — P0
+
+- **服务用途归类**：Agent in Sandbox。PDF 第1–3页摘要/引言/Fig1–2、第4–6页§3 管理每条 computer-use rollout 的完整逻辑环境、状态和 reset/clone/fork；第7–9页评估 WebArena、VisualWebArena 和 OSWorld。
+- **Harness 物理部署（独立记录）**：待确认。PDF 第3页 Fig2 将 Agent actions 与 shared application processes 逻辑分离，但未完整交代各评估场景 Harness 的物理进程/容器边界；作者公开版本使用外部模型端点和 inference driver，不据此推断论文所有训练及桌面场景的 Harness 部署。
+
+**CUA-Sandbox: Efficient Environments for Computer-Use Agent Reinforcement Learning**
+
+[本地 PDF](Agent%20in%20Sandbox/2026_CUA-Sandbox_2609.32750.pdf) · [原始论文页](https://arxiv.org/abs/2609.32750) · 2609.32750v1 · 22 页
+
+- **时间与发表状态**：预印本，v1；未核实正式录用；首发及当前版本日期 2026-09-26；本轮核验 2026-12-04。
+- **纳入依据**：正文给出私有状态与共享运行时分离、环境绑定及事务生命周期；作者仓库存在 WebArena 推理/评估的部分实现。Table 8 提供独立运行时+CoW 对照，直接支持进程共享区别于模板共享。v1 的 VisualWebArena 主图与精确结果附表存在冲突，应保留警示；P0 表示本库的阅读优先级，而非质量背书。
+- **代码/工件**：作者仓库 https://github.com/windskyyx/Cua-Sandbox 已提供 WebArena-compatible inference/eval、state capsules、route registry、shopping_shared/gitlab_shared adapters 及安装说明；README 明确完整 VisualWebArena/OSWorld adapters、SFT/RL trainer、训练轨迹/数据/权重未发布，不能声称完整复现工件。
+- **重点读什么**：多个独立 rollout 共享运行中的应用进程；状态契约、请求/异步上下文绑定、reset/clone/fork 原子发布，以及 CoW 与进程共享的分离消融。
+- **复现范围与阅读提示**：公开工件目前覆盖 WebArena 兼容的推理与评测，完整 VisualWebArena/OSWorld 适配及训练代码未提供。阅读 Table 8 时分别核对 runtime RAM、Agent/Browser PSS 与可写存储；Figure 3 与 Table 6 的冲突需作者澄清后才能确定复现目标。
+
+### WEFT / MegaMCP — P0
+
+- **服务用途归类**：Sandbox as a Tool。PDF 第7–8页§3.3.3/Fig4将可复用MCP服务放在Agent sandbox之外，兼容session共享Python worker，而DB/workspace私有；第21–23页AppD独立评估此工具服务子系统。
+- **Harness 物理部署（独立记录）**：Sandbox as a Tool。PDF 第7页明确MCP services outside agent sandboxes；第8页Fig4把各client sandbox与shared MCP serving画为分离组件。此分类描述MegaMCP边界，不否认客户端自身也可能处于另一沙箱。
+
+**WEFT: Scaling Tool-Use Post-Training for General-Purpose Agents**
+
+[本地 PDF](Sandbox%20as%20a%20Tool/2026_WEFT_2609.36887.pdf) · [原始论文页](https://arxiv.org/abs/2609.36887) · 2609.36887v1 · 23 页
+
+- **时间与发表状态**：预印本，v1；未核实正式录用；首发及当前版本日期 2026-09-29；本轮核验 2026-12-04。
+- **纳入依据**：全文为工具使用后训练框架，其中 MegaMCP 明确描述跨兼容session共享Python worker、私有状态及恢复；附录D同时报告资源收益与不利计时条件下的延迟结果。该子系统提供明确的共进程工具执行机制；未核验正式录用或可复现实装。
+- **代码/工件**：作者项目页 https://marble66666.github.io/WEFT/ 已核验；固定 PDF 未给代码链接，本轮精确标题、MegaMCP 及 GitHub 限定检索未查到可核验的官方执行实现，不能据此断言未开源。
+- **重点读什么**：§3.3.3 MegaMCP 和 App D：外部MCP工具服务共享进程、兼容性分级与私有session，分清cold/warm计时边界、资源收益与延迟代价。
+- **复现范围与阅读提示**：附录 D 使用固定任务调用重放；应分别阅读匹配冷启动实验和 local 预热而 MegaMCP 仍计 provisioning 的实验。论文未披露系统测试硬件，本轮未核实完整执行代码，因此暂不能确认可完整复现其系统结果。
+
+### TideSand — P0
+
+- **服务用途归类**：Agent in Sandbox。PDF 第 1 页将 sandbox 分配期定义为整个 Agent 任务，第 5 页图 6/§4.1 管理多个独立 agent sandbox，第 7–8 页 §6.1 以完整 AlgoTune/Terminal-Bench 任务环境进行重放。工具级准入是调度粒度，不把主分类改为单次工具服务。
+- **Harness 物理部署（独立记录）**：Harness 在沙箱内。PDF 第 7 页 §5 LLM proxy 与 §6.1 明确 Claude Code 2.1.300–2.1.309 在每个 sandbox 内未修改运行，模型请求发往 host-local proxy；不是仅凭持久环境推断 Harness 位置。
+
+**TideSand: Performance-Accurate Sandbox Multiplexing for LLM Agents**
+
+[本地 PDF](Agent%20in%20Sandbox/2026_TideSand_2611.31118.pdf) · [原始论文页](https://arxiv.org/abs/2611.31118) · 2611.31118v1 · 16 页
+
+- **时间与发表状态**：预印本；未核实正式录用；首发及当前版本日期 2026-11-23；本轮核验 2026-12-04。
+- **纳入依据**：UC Berkeley、Harbor Framework、Georgia Tech、Stanford 作者合作；正文提供逐工具准入、状态换入换出和选择性回滚设计，三个基准、两种模型及机制消融；已核验公开实现目录和运行说明。评估为录制推理响应、真实执行工具的单机重放。
+- **代码/工件**：作者公开 https://github.com/TideSand/tidelet，已核验 Go daemon、policy/runtime/LLM proxy 源码目录及安装、构建、运行说明；未在本机复现实验，也未确认全部 TideBox 评测工件已完整发布。
+- **重点读什么**：独立沙箱的主机资源复用；工具级准入、推理间隙内存回收与换入、测量保真度、重放评估边界。
+- **复现范围与阅读提示**：作者提供 tidelet daemon 源码与运行说明，完整 TideBox 评测工件是否发布尚未确认。复核原论文时应保留真实工具执行、固定模型响应、前 80% 调用吞吐截止和保真度阈值的原始口径；不能将该单机重放结果解释为在线任务 SLO 结果。

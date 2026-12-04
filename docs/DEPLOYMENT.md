@@ -17,7 +17,8 @@ python3 -m http.server 8765 --bind 127.0.0.1 --directory _site
 - 项目：<https://github.com/WilliamEricCheung/AgenticPaper>
 - 网站：<https://williamericcheung.github.io/AgenticPaper/>
 - 更换账号或仓库名：同步修改 `scripts/build_site.py` 的 `REPO` 与 `SITE`。
-- 创建后续版本：修改生成器的 `VERSION`、`DATE` 和 release 文案，更新 CHANGELOG，提交后创建同名 Git tag / GitHub Release。
+- 日常文献更新：更新 `papers.json` 的库级 `checked_on`，仅修改实际核验条目的逐篇日期；网站数量从元数据计算。普通内容同步不自动创建 GitHub Release。
+- 正式版本发布：更新 CHANGELOG、生成器的 `LAST_RELEASE_VERSION` / `LAST_RELEASE_DATE` 与历史版本说明，保留之前的发布记录；仅在请求正式发版时创建对应 Git tag / GitHub Release。
 
 ## 内容维护
 
@@ -25,7 +26,7 @@ python3 -m http.server 8765 --bind 127.0.0.1 --directory _site
 2. 更新 `papers.json`：来源、准确版本、发表/代码状态、本地路径、页数、字节数与 SHA-256。
 3. 在 `content/*-reviews.json` 中维护同 ID 的导读：`overview`、`scenario`、`motivation`、`mechanism`、`evaluation`、`limitations`、`evidence`。`evidence.pages` 必须为 PDF 物理页码整数数组。
 4. 任何新硬件、模型、基线或数值都要核对对应原文；区分实测、重放、仿真和生产报告。读不到的配置写“未明确披露”。
-5. 新增论文时同步修改生成器首页计数和验证器 release 数量，再构建、检查、推送。
+5. 新增论文时同步各目录 README；首页、分类数量和 catalog 由元数据生成，校验器核对源数据、导读及部署文件的一致性。构建、检查通过后推送。
 
 公开页面只包含本库收录材料与论文导读。收藏使用浏览器 localStorage，不发送到服务器。导读未经过实验复现，不应替代原文引用。
 
